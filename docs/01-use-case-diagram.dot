@@ -1,0 +1,12 @@
+digraph usecase { rankdir=LR; bgcolor="white"; node [fontname="DejaVu Sans", fontsize=11]; edge [fontname="DejaVu Sans", fontsize=9, color="#54657a"];
+  cook [label="Home cook", shape=box, style="rounded,filled", fillcolor="#E3F3D3"];
+  ed [label="Editor", shape=box, style="rounded,filled", fillcolor="#E6E6E6"];
+  adm [label="Admin", shape=box, style="rounded,filled", fillcolor="#FFE9C2"];
+  node [shape=ellipse, style=filled, fillcolor="white", color="#5EBD21"];
+  a1 [label="Plan the week, auto-fill"]; a2 [label="Cook with timers"]; a3 [label="Shopping list by aisle"]; a4 [label="Pantry, nutrition, water"];
+  node [color="#4FA8A0"];
+  b1 [label="Write recipes"]; b2 [label="Ingredient catalogue"];
+  node [color="#E16120"];
+  c1 [label="Review and publish"]; c2 [label="Dashboard and reports"]; c3 [label="Store prices, people"];
+  cook -> a1; cook -> a2; cook -> a3; cook -> a4; ed -> b1; ed -> b2; adm -> c1; adm -> c2; adm -> c3;
+}

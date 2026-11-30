@@ -1,0 +1,30 @@
+/* PlateWise web app, last part: the router for the gate, the driver app and the operator console. */
+(function () {
+  'use strict';
+  var PW = window.PW, shellMode = '', timer = 0;
+  function root() { return document.getElementById('root'); }
+  function parts() { return (location.hash || '').replace(/^#\/?/, '').split('/'); }
+  var HOME = {c: 'c/home', e: 'o/mine', a: 'o/dashboard'};
+  function route() {
+    var p = parts(), r = root();
+    clearInterval(timer);
+    if (p[0] === 'gate' || (!p[0] && !localStorage.getItem('pw_mode')) || !PW.user()) { shellMode = ''; PW.gate(r); return; }
+    if (!p[0]) { location.hash = '#/' + (HOME[localStorage.getItem('pw_mode')] || 'c/home'); return; }
+    var mode = p[0] === 'o' ? 'o' : 'c';
+    if (shellMode !== mode) { shellMode = mode; PW.shell(r, mode); }
+    var mount = document.getElementById('content');
+    if (!mount) return;
+    K.clear(mount); mount.classList.remove('enter'); void mount.offsetWidth; mount.classList.add('enter');
+    var table = mode === 'o' ? PW.O : PW.C, dflt = mode === 'o' ? 'mine' : 'home', name = p[1] || dflt;
+    var fn = table[name] || table[dflt];
+    PW.lookups().then(function () { try { fn(mount); } catch (e) { K.fail(e); } if (window.I18N) I18N.apply(); }).catch(K.fail);
+    var cur = table[name] ? name : dflt;
+    PW.mark(cur);
+    window.scrollTo(0, 0);
+    if (window.I18N) I18N.apply();
+  }
+  window.addEventListener('hashchange', route);
+  K.refresh = route;
+  function start() { route(); if (window.I18N) I18N.apply(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
