@@ -1,4 +1,6 @@
+# PlateWise
 
+Meal planner desktop app: a recipe book, weekly plans, grocery lists by aisle with store prices, pantry stock and a nutrition log.
 
 ---
 
