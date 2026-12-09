@@ -60,6 +60,7 @@ def build_routes(hub: PlateWiseHub) -> dict[str, Route]:
         "/api/plan/add": lambda q, b: hub.add_meal(me(q, b), _int(b.get("plan")), _int(b.get("day")), str(b.get("slot", "")), _int(b.get("recipe")), _f(b.get("servings")), bool(b.get("override"))),
         "/api/plan/remove": lambda q, b: hub.remove_meal(me(q, b), _int(b.get("id"))),
         "/api/plan/servings": lambda q, b: hub.set_meal_servings(me(q, b), _int(b.get("id")), _f(b.get("servings"))),
+        "/api/plan/swap": lambda q, b: hub.swap_meal(me(q, b), _int(b.get("id")), _int(b.get("recipe")), bool(b.get("override"))),
         "/api/plan/lock": lambda q, b: hub.lock_plan(me(q, b), _int(b.get("plan")), bool(b.get("lock"))),
         "/api/plan/leftover": lambda q, b: hub.leftover(me(q, b), _int(b.get("id"))),
         "/api/plan/auto": lambda q, b: hub.autoplan(me(q, b), _int(b.get("plan")), list(b.get("slots") or []), bool(b.get("clear")), _int(b.get("seed"))),

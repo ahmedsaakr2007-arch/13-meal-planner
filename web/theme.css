@@ -145,3 +145,10 @@ html.dark .hero { background: #243C19; color: #D6F4BC; } html.dark .hero h2, htm
 .osb { min-height: 100vh; }
 
 .cook .btn.primary { background: var(--accent); color: #101010; border-color: var(--accent); }
+
+/* the three steps: plan, shop, cook */
+.flowstrip { display: flex; gap: 8px; margin: 0 0 16px; flex-wrap: wrap; }
+.flowstrip .fs { display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--mute); text-decoration: none; }
+.flowstrip .fs b { width: 20px; height: 20px; border-radius: 50%; background: var(--head); color: var(--mute); display: grid; place-items: center; font-size: 11px; }
+.flowstrip .fs.on { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.flowstrip .fs.on b { background: var(--accent); color: var(--on-accent); }

@@ -65,6 +65,14 @@
   };
 
   /* ------------------------------------------------------------ meal plan */
+  /* the three steps the app is built around: plan, shop, cook */
+  function flowStrip(active) {
+    var steps = [['plan', T('Plan the week'), '#/c/plan'], ['shop', T('Shop from the list'), '#/c/grocery'], ['cook', T('Cook from the recipe'), '#/c/recipes']];
+    return h('div', {class: 'flowstrip'}, steps.map(function (s, i) {
+      return h('a', {class: 'fs' + (s[0] === active ? ' on' : ''), href: s[2]}, h('b', null, String(i + 1)), h('span', null, s[1]));
+    }));
+  }
+
   C.plan = function (m) {
     var week = PW.arg(2) || '';
     PW.get('plan', {week: week}).then(function (p) {
@@ -76,6 +84,7 @@
         locked ? K.btn(T('Unlock'), 'ghost', function () { PW.post('plan/lock', {plan: pid, lock: false}).then(function () { K.refresh(); }).catch(K.fail); }) : K.btn(T('Lock the week'), 'ghost', function () { PW.post('plan/lock', {plan: pid, lock: true}).then(function () { K.toast(T('Week locked')); K.refresh(); }).catch(K.fail); }, 'check'),
         locked ? null : K.btn(T('Auto-fill'), 'ghost', autoModal, 'flame'),
         K.btn(T('Build shopping list'), 'primary', function () { PW.post('grocery/build', {plan: pid}).then(function () { K.toast(T('Shopping list ready')); PW.go('c/grocery'); }).catch(K.fail); }, 'cart'))));
+      m.appendChild(flowStrip('plan'));
       var pct = p.budget ? Math.min(100, 100 * p.cost / p.budget) : 0;
       m.appendChild(h('div', {class: 'grid cols-3', style: {marginBottom: '16px'}},
         K.card(T('Budget'), h('div', {class: 'stack'}, h('div', {class: 'row between'}, h('b', null, PW.$(p.cost)), h('span', {class: 'muted'}, T('of') + ' ' + PW.$(p.budget))), h('div', {class: 'budget ' + p.budget_state}, h('i', {style: {width: pct + '%'}})),
@@ -103,13 +112,24 @@
       }
       function mealMenu(x, lk) {
         var servings = K.input({type: 'number', min: 0.5, max: 24, step: 0.5, value: x.servings});
-        var acts = [K.btn(T('Open recipe'), 'ghost', function () { mm.close(); PW.go('c/recipe/' + x.recipe_id); }, 'book')];
+        var acts = [K.btn(T('Open recipe'), 'ghost', function () { mm.close(); PW.go('c/recipe/' + x.recipe_id + '/s/' + x.servings); }, 'book')];
         if (!x.cooked) acts.push(K.btn(T('Cook now'), 'primary', function () { mm.close(); PW.go('c/recipe/' + x.recipe_id + '/cook/' + x.id); }, 'flame'));
         if (!lk && x.slot === 'dinner' && x.day < 6 && !x.leftover_of) acts.push(K.btn(T('Plan leftovers'), 'ghost', function () { PW.post('plan/leftover', {id: x.id}).then(function () { mm.close(); K.toast(T('Leftovers added to tomorrow lunch')); K.refresh(); }).catch(K.fail); }));
+        if (!lk) acts.push(K.btn(T('Swap recipe'), 'ghost', function () { mm.close(); swapMenu(x); }, 'swap'));
         if (!lk) acts.push(K.btn(T('Remove'), 'danger', function () { PW.post('plan/remove', {id: x.id}).then(function () { mm.close(); K.refresh(); }).catch(K.fail); }, 'trash'));
         var body = h('div', {class: 'stack'}, h('div', {class: 'row'}, h('b', null, x.title), K.badge(slotLabel(x.slot))), h('div', {class: 'row'}, h('span', null, PW.n(x.nutrition.kcal) + ' ' + T('kcal') + ' / ' + T('serving')), h('span', null, PW.$(x.cost))),
           lk ? null : K.field(T('Servings to cook'), servings), h('div', {class: 'row'}, acts));
         var mm = K.modal(x.title, body, lk ? null : [K.btn(T('Save servings'), 'primary', function () { PW.post('plan/servings', {id: x.id, servings: servings.value}).then(function () { mm.close(); K.refresh(); }).catch(K.fail); })]);
+      }
+      function swapMenu(x) {
+        PW.get('recipes', {meal: x.slot}).then(function (rs) {
+          var sel = K.select(rs.filter(function (r) { return r.id !== x.recipe_id; }).map(function (r) { return [r.id, r.title]; }), '');
+          function go(ov) { PW.post('plan/swap', {id: x.id, recipe: sel.value, override: ov}).then(function () { mm2.close(); K.toast(T('Swapped, servings kept')); K.refresh(); }).catch(K.fail); }
+          var mm2 = K.modal(T('Swap this meal'), h('div', {class: 'stack'},
+            h('p', {class: 'muted'}, T('Pick another') + ' ' + slotLabel(x.slot) + T(' recipe. The servings stay at ') + x.servings + '.'),
+            K.field(T('Recipe'), sel)),
+            [K.btn(T('Cancel'), 'ghost', function () { mm2.close(); }), K.btn(T('Swap'), 'primary', function () { go(false); })]);
+        }).catch(K.fail);
       }
       function autoModal() {
         var picked = ['breakfast', 'lunch', 'dinner'], clear = false;
@@ -152,10 +172,11 @@
 
   /* ------------------------------------------------------------ one recipe and cook mode */
   C.recipe = function (m) {
-    var id = parseInt(PW.arg(2), 10), sub = PW.arg(3), mealId = parseInt(PW.arg(4) || '0', 10);
+    var id = parseInt(PW.arg(2), 10), sub = PW.arg(3), fourth = parseInt(PW.arg(4) || '0', 10);
+    var mealId = sub === 'cook' ? fourth : 0, planned = sub === 's' ? fourth : 0;
     PW.get('recipe', {id: id}).then(function (r) {
       if (sub === 'cook') return cookMode(m, r, mealId);
-      var serv = r.servings, box = h('div');
+      var serv = planned || r.servings, box = h('div');
       function draw(n) {
         PW.get('recipe', {id: id, servings: n}).then(function (x) { K.clear(box); box.appendChild(body(x, n)); after(); }).catch(K.fail);
       }
@@ -182,6 +203,7 @@
           x.similar.length ? K.card(T('More') + ' ' + x.cuisine, h('div', {class: 'rgrid'}, x.similar.map(function (s) { return PW.recipeCard(s); }))) : null);
       }
       m.appendChild(PW.title(T('Recipe'), '', K.btn(T('Back to recipes'), 'ghost', function () { PW.go('c/recipes'); }, 'chevl')));
+      m.appendChild(flowStrip('cook'));
       m.appendChild(box); draw(serv);
     }).catch(K.fail);
     function collectModal(rid) {
@@ -235,6 +257,7 @@
         K.btn(T('Compare stores'), 'ghost', function () { compare(g); }, 'dollar'),
         K.btn(T('Add an item'), 'ghost', function () { addItem(g); }, 'plus'),
         K.btn(T('Finish shopping'), 'primary', function () { K.confirm(T('Finish shopping'), T('Checked items move into your pantry.'), T('Finish'), function () { PW.post('grocery/finish', {list: g.list.id}).then(function (r) { K.toast(r.moved + ' ' + T('items added to the pantry')); K.refresh(); }).catch(K.fail); }); }, 'check')) : null));
+      m.appendChild(flowStrip('shop'));
       if (!g.list) {
         m.appendChild(K.card(T('No list yet'), h('div', {class: 'stack'}, PW.empty('cart', T('Nothing to buy yet'), T('Plan your meals first, then build the list. Pantry items are subtracted for you.')), K.btn(T('Open my plan'), 'primary', function () { PW.go('c/plan'); }))));
         return;

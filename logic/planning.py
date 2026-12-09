@@ -100,6 +100,27 @@ class PlanMixin(BaseMixin):
         self.db.update("plan_meals", meal_id, {"servings": float(servings)})
         return {"ok": True}
 
+    def swap_meal(self, uid: int, meal_id: int, recipe_id: int, override: bool = False) -> dict[str, Any]:
+        """M14: put a different recipe in a planned slot and keep the servings."""
+        m = self.db.row("SELECT * FROM plan_meals WHERE id = ?", [meal_id])
+        self.need(m is not None, "Meal not found.")
+        assert m is not None
+        self._editable(uid, m["plan_id"])
+        self.need(int(recipe_id) != m["recipe_id"], "That is the recipe already in this slot.")
+        r = self.db.row("SELECT * FROM recipes WHERE id = ? AND status = 'published'", [recipe_id])
+        self.need(r is not None, "Recipe not found.")
+        assert r is not None
+        same_day = self.db.rows("SELECT recipe_id FROM plan_meals WHERE plan_id = ? AND day = ? AND id <> ?", [m["plan_id"], m["day"], meal_id])
+        self.need(all(x["recipe_id"] != int(recipe_id) for x in same_day), "That recipe is already planned that day.", "M7")
+        card = self.recipe_card(r, uid)
+        if card.get("conflict_allergens") and not override:
+            self.need(False, "Contains " + ", ".join(card["conflict_allergens"]) + " (allergy in your household). Confirm to swap anyway.", "M1")
+        if card.get("conflict_diets") and not override:
+            self.need(False, "Not " + ", ".join(card["conflict_diets"]) + " friendly. Confirm to swap anyway.", "M2")
+        self.db.update("plan_meals", meal_id, {"recipe_id": int(recipe_id), "cooked": 0, "leftover_of": None})
+        self.log(uid, "plan.swap", r["title"], f"kept {m['servings']} servings")
+        return {"id": meal_id, "servings": m["servings"], "recipe": r["title"]}
+
     def lock_plan(self, uid: int, plan_id: int, lock: bool) -> dict[str, Any]:
         p = self.db.row("SELECT * FROM plans WHERE id = ?", [plan_id])
         self.need(p is not None and p["household_id"] == self.hid(uid), "That is not your plan.")

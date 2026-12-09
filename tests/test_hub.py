@@ -236,3 +236,19 @@ class HubTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+    def test_swap_keeps_the_servings(self):
+        hub = self.hub
+        uid = self.fresh_cook()
+        p = hub.plan(uid)
+        pid = int(p["plan"]["id"])
+        rid = int(hub.db.value("SELECT id FROM recipes WHERE status = 'published' AND meal = 'dinner' LIMIT 1"))
+        mid = int(hub.add_meal(uid, pid, 0, "dinner", rid, servings=4)["id"])
+        other = int(hub.db.value("SELECT id FROM recipes WHERE status = 'published' AND meal = 'dinner' AND id <> ? LIMIT 1", [rid]))
+        out = hub.swap_meal(uid, mid, other, override=True)
+        self.assertEqual(out["servings"], 4)
+        row = hub.db.row("SELECT recipe_id, servings FROM plan_meals WHERE id = ?", [mid])
+        self.assertEqual(int(row["recipe_id"]), other)
+        self.assertEqual(row["servings"], 4)
+        with self.assertRaises(ValidationError):
+            hub.swap_meal(uid, mid, other, override=True)

@@ -1,6 +1,17 @@
 # PlateWise
 
-Meal planner desktop app: a recipe book, weekly plans, grocery lists by aisle with store prices, pantry stock and a nutrition log.
+A meal planner and grocery list for one household, in three steps: plan the week, shop from the list, cook from the recipe. Recipes are dropped on a week and the calories and cost add up as you go; the shopping list is built from the plan, sorted by aisle and priced at the store you pick; the recipe page scales its ingredients to the servings you are cooking and puts the method under them.
+
+The three steps are on the page as well as in the app: a strip at the top of the plan, the list and the recipe says where you are.
+
+| Screenshot | What it shows |
+| --- | --- |
+| ![The week plan](docs/screenshots/01-week-plan.png) | The week plan: seven days of breakfast, lunch and dinner, the calories and cost per day, the budget bar and how much of the week is cooked. |
+| ![A recipe for the planned servings](docs/screenshots/02-recipe.png) | A recipe opened from a planned meal: the ingredients are already scaled to the servings planned, with the method below them. |
+| ![The shopping list](docs/screenshots/03-grocery-list.png) | The shopping list built from the plan: one line per ingredient with the quantity the week needs, grouped by aisle, with a tick-off and a running total. |
+| ![The week plan at phone width](docs/screenshots/04-week-plan-phone.png) | The same week at 390 px: the days stack and the page keeps its width. |
+
+The database that ships with the app is made-up sample data: invented recipes, invented households and invented prices, for a fictional shop. Nothing in it is a real product or a real price.
 
 ---
 
