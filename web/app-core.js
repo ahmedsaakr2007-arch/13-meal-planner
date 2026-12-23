@@ -88,9 +88,35 @@
 
   /* ------------------------------------------------------------ gate */
   var HOME = {c: 'c/home', e: 'o/mine', a: 'o/dashboard'};
+  /* ------------------------------------------------------- demo sign-in */
+  PW.signin = function (root, onOk) {
+    var T = (PW.T || function (x) { return x; }), user = 'demo', pass = '', msg = h('div', {class: 'res', hidden: true});
+    function submit() {
+      K.api('signin', {user: user, pass: pass}).then(function () { onOk(); }).catch(function (e) {
+        msg.hidden = false; msg.textContent = (e && e.message) || 'Wrong username or password.';
+      });
+    }
+    var userIn = h('input', {class: 'input', value: user, 'aria-label': 'Username', oninput: function (e) { user = e.target.value; }});
+    var passIn = h('input', {class: 'input', type: 'password', 'aria-label': 'Password', oninput: function (e) { pass = e.target.value; }, onkeydown: function (e) { if (e.key === 'Enter') submit(); }});
+    K.clear(root);
+    root.appendChild(h('div', {class: 'gate'}, h('div', {class: 'gate-in', style: {maxWidth: '420px'}},
+      h('div', {class: 'brand'}, 'PlateWise'),
+      h('h1', {style: {fontSize: '28px'}}, T('Sign in')),
+      h('div', {class: 'stack'}, K.field(T('Username'), userIn), K.field(T('Password'), passIn),
+        h('button', {class: 'btn primary', type: 'button', onclick: submit}, T('Sign in')), msg),
+      h('p', {style: {margin: '14px 0 0', fontSize: '13px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'),
+      h('div', {class: 'row', style: {marginTop: '14px'}}, h('a', {class: 'btn ghost', href: '#/gate'}, T('Back'))))));
+    if (window.I18N) I18N.apply();
+    passIn.focus();
+  };
+
   PW.gate = function (root) {
     K.clear(root);
     function pick(mode) {
+      if (["e", "a"].indexOf(mode) >= 0 && sessionStorage.getItem('pl_auth') !== '1') {
+        return PW.signin(root, function () { sessionStorage.setItem('pl_auth', '1'); pick(mode); });
+      }
+
       PW.get('who').then(function (w) {
         var u = mode === 'c' ? w.cooks[0] : (w.staff.filter(function (a) { return a.role === (mode === 'a' ? 'admin' : 'editor'); })[0] || w.staff[0]);
         localStorage.setItem('pw_u', u.id); localStorage.setItem('pw_mode', mode); PW.go(HOME[mode]);
@@ -106,7 +132,8 @@
         h('button', {class: 'face f1', type: 'button', onclick: function () { pick('c'); }}, K.icon('utensils', 30), h('h2', null, 'I cook at home'), h('p', null, 'Plan meals, auto-fill a week, shop by aisle, track nutrition and your pantry.'), h('span', {class: 'go'}, 'Open my kitchen', K.icon('chevr', 16))),
         h('button', {class: 'face f2', type: 'button', onclick: function () { pick('e'); }}, K.icon('book', 30), h('h2', null, 'I write recipes'), h('p', null, 'Draft recipes, send them to review, manage the ingredient catalog.'), h('span', {class: 'go'}, 'Open the editor desk', K.icon('chevr', 16))),
         h('button', {class: 'face f3', type: 'button', onclick: function () { pick('a'); }}, K.icon('chart', 30), h('h2', null, 'Kitchen admin'), h('p', null, 'Review queue, dashboard, reports, store prices, people and settings.'), h('span', {class: 'go'}, 'Open the dashboard', K.icon('chevr', 16)))),
-      h('div', {class: 'tools'}, K.langPicker(), K.themeButton()))));
+      h('div', {class: 'tools'}, K.langPicker(), K.themeButton()),
+      h('p', {class: 'demo-line', style: {margin: '14px 0 0', fontSize: '13px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'))));
     if (window.I18N) I18N.apply();
   };
 

@@ -42,8 +42,21 @@ def build_routes(hub: PlateWiseHub) -> dict[str, Route]:
     def val(q: dict, b: dict, key: str, default: Any = "") -> Any:
         return q.get(key, b.get(key, default))
 
+    def signin(q: dict, b: dict) -> Any:
+
+        """The demo account the listing hands out. Nothing changes here."""
+
+        hub.need(str(b.get("user", "")).strip().lower() == "demo" and str(b.get("pass", "")) == "demo1234",
+
+                 "Wrong username or password.")
+
+        return {"ok": True}
+
+
     routes: dict[str, Route] = {
         "/api/who": lambda q, b: hub.who(),
+
+        "/api/signin": signin,
         "/api/lookups": lambda q, b: hub.lookups(),
         "/api/search": lambda q, b: hub.search(me(q, b), q.get("q", "")),
         "/api/home": lambda q, b: hub.home(me(q, b)),
