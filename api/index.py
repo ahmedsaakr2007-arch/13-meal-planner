@@ -305,28 +305,6 @@ def application(environ, start_response):
         def start_response(status, headers, exc_info=None):  # noqa: F811
             headers = list(headers) + [("Set-Cookie", _cookie_header(visitor, secure=https))]
             return inner(status, headers, exc_info)
-    if path == "/__pack":
-        import sqlite3 as _s
-        info = dict(_pack_state)
-        info["url"] = DEMO_PACK_URL
-        try:
-            p = _template_db()
-            info["template"] = p
-            con = _s.connect(p)
-            try:
-                row = con.execute("SELECT value FROM settings WHERE key='app_name'").fetchone()
-                info["template_app_name"] = row[0] if row else ""
-            finally:
-                con.close()
-        except Exception as exc:  # noqa: BLE001
-            info["template_error"] = f"{type(exc).__name__}: {exc}"
-        payload = json.dumps(info, ensure_ascii=False).encode("utf-8")
-        start_response("200 OK", [
-            ("Content-Type", "application/json; charset=utf-8"),
-            ("Content-Length", str(len(payload))),
-            ("Cache-Control", "no-store"),
-        ])
-        return [payload]
     if path == "/api/__demo/end":
         _forget(visitor)
         payload = json.dumps({"ended": True}).encode("utf-8")
