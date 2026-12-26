@@ -18,6 +18,7 @@ import sys
 import threading
 import time
 from urllib.parse import parse_qs
+import urllib.request
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if BASE not in sys.path:
@@ -90,6 +91,42 @@ def _allow_write(environ) -> bool:
         return True
 
 
+DEMO_PACK_URL = os.environ.get(
+    "DEMO_PACK_URL",
+    "https://ahmedsaakr2007-arch.github.io/landing-samples/demo-data/platewise.db",
+)
+
+
+def _fetch_pack(path: str) -> bool:
+    """Copy the shared demo-data pack to `path`. True when it landed and looks like SQLite.
+
+    The pack is one file at one URL, refreshed by committing it once, so a data refresh
+    is one deploy instead of a rebuild of every app. Any problem with the download (no
+    network, a 404, a truncated body) returns False and the caller falls back to the copy
+    shipped in the repo, so a broken pack can never leave the demo with no data.
+    """
+    if not DEMO_PACK_URL:
+        return False
+    tmp = path + ".download"
+    try:
+        req = urllib.request.Request(DEMO_PACK_URL, headers={"User-Agent": "platewise-demo"})
+        with urllib.request.urlopen(req, timeout=8) as r, open(tmp, "wb") as f:
+            shutil.copyfileobj(r, f)
+        with open(tmp, "rb") as f:
+            if f.read(15) != b"SQLite format 3":
+                os.remove(tmp)
+                return False
+        os.replace(tmp, path)
+        return True
+    except Exception:
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except OSError:
+            pass
+        return False
+
+
 def _template_db() -> str:
     """One seeded database, built once per instance and copied per visitor."""
     with _lock:
@@ -99,10 +136,11 @@ def _template_db() -> str:
         path = os.path.join(TMP, "platewise-template.db")
         shipped = os.path.join(BASE, "data", "demo-template.db")
         if not os.path.exists(path):
-            if os.path.exists(shipped):
-                shutil.copyfile(shipped, path)
-            else:
-                seed(path)
+            if not _fetch_pack(path):
+                if os.path.exists(shipped):
+                    shutil.copyfile(shipped, path)
+                else:
+                    seed(path)
         _template["path"] = path
         return path
 
