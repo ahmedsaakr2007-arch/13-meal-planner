@@ -127,16 +127,46 @@ def _fetch_pack(path: str) -> bool:
         return False
 
 
+_pack_state = {"from_fallback": False, "retried": False}
+
+
+def _refresh_pack(path: str) -> None:
+    """One background retry of the pack, for a template that was built from the fallback copy.
+
+    A pack published seconds after a deploy used to leave that instance on the bundled copy
+    for its whole life. This retries once, in the background so no visitor waits, and
+    settles either way: no loop, no repeated requests to the pack URL.
+    """
+    try:
+        if not _fetch_pack(path):
+            return
+        with _lock:
+            _template["path"] = path
+            _pack_state["from_fallback"] = False
+            stale = list(_hubs)
+        for vid in stale:
+            try:
+                _forget(vid)
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+
 def _template_db() -> str:
     """One seeded database, built once per instance and copied per visitor."""
     with _lock:
         path = _template.get("path")
         if path and os.path.exists(path):
+            if _pack_state["from_fallback"] and not _pack_state["retried"]:
+                _pack_state["retried"] = True
+                threading.Thread(target=_refresh_pack, args=(path,), daemon=True).start()
             return path
         path = os.path.join(TMP, "platewise-template.db")
         shipped = os.path.join(BASE, "data", "demo-template.db")
         if not os.path.exists(path):
             if not _fetch_pack(path):
+                _pack_state["from_fallback"] = True
                 if os.path.exists(shipped):
                     shutil.copyfile(shipped, path)
                 else:
