@@ -118,7 +118,8 @@ def _fetch_pack(path: str) -> bool:
                 return False
         os.replace(tmp, path)
         return True
-    except Exception:
+    except Exception as exc:  # noqa: BLE001 - a pack failure must never break the demo
+        print(f"demo pack fetch failed: {type(exc).__name__}: {exc}", flush=True)
         try:
             if os.path.exists(tmp):
                 os.remove(tmp)
