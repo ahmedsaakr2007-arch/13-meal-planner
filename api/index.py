@@ -97,6 +97,25 @@ DEMO_PACK_URL = os.environ.get(
 )
 
 
+_pack_state = {"from_fallback": False, "retried": False,
+               "attempted": False, "ok": False, "status": None, "bytes": 0,
+               "error": "", "app_name": ""}
+
+
+def _record_pack(app_name: str) -> None:
+    """Read one value back out of the downloaded pack, so the probe shows real data."""
+    try:
+        import sqlite3
+        con = sqlite3.connect(app_name)
+        try:
+            row = con.execute("SELECT value FROM settings WHERE key='app_name'").fetchone()
+            _pack_state["app_name"] = row[0] if row else ""
+        finally:
+            con.close()
+    except Exception:
+        _pack_state["app_name"] = ""
+
+
 def _fetch_pack(path: str) -> bool:
     """Copy the shared demo-data pack to `path`. True when it landed and looks like SQLite.
 
@@ -115,10 +134,15 @@ def _fetch_pack(path: str) -> bool:
         with open(tmp, "rb") as f:
             if f.read(15) != b"SQLite format 3":
                 os.remove(tmp)
+                _pack_state.update(attempted=True, ok=False, error="not sqlite")
                 return False
         os.replace(tmp, path)
+        _pack_state.update(attempted=True, ok=True, status=200,
+                           bytes=os.path.getsize(path), error="")
+        _record_pack(path)
         return True
     except Exception as exc:  # noqa: BLE001 - a pack failure must never break the demo
+        _pack_state.update(attempted=True, ok=False, error=f"{type(exc).__name__}: {exc}")
         print(f"demo pack fetch failed: {type(exc).__name__}: {exc}", flush=True)
         try:
             if os.path.exists(tmp):
@@ -281,6 +305,28 @@ def application(environ, start_response):
         def start_response(status, headers, exc_info=None):  # noqa: F811
             headers = list(headers) + [("Set-Cookie", _cookie_header(visitor, secure=https))]
             return inner(status, headers, exc_info)
+    if path == "/__pack":
+        import sqlite3 as _s
+        info = dict(_pack_state)
+        info["url"] = DEMO_PACK_URL
+        try:
+            p = _template_db()
+            info["template"] = p
+            con = _s.connect(p)
+            try:
+                row = con.execute("SELECT value FROM settings WHERE key='app_name'").fetchone()
+                info["template_app_name"] = row[0] if row else ""
+            finally:
+                con.close()
+        except Exception as exc:  # noqa: BLE001
+            info["template_error"] = f"{type(exc).__name__}: {exc}"
+        payload = json.dumps(info, ensure_ascii=False).encode("utf-8")
+        start_response("200 OK", [
+            ("Content-Type", "application/json; charset=utf-8"),
+            ("Content-Length", str(len(payload))),
+            ("Cache-Control", "no-store"),
+        ])
+        return [payload]
     if path == "/api/__demo/end":
         _forget(visitor)
         payload = json.dumps({"ended": True}).encode("utf-8")
