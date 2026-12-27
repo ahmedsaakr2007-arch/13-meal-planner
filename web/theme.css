@@ -168,3 +168,7 @@ html.dark .hero { background: #243C19; color: #D6F4BC; } html.dark .hero h2, htm
 .hero.photo > * { position: relative; z-index: 1; }
 .hero.photo, .hero.photo h2, .hero.photo p { color: #FFFFFF; }
 .hero.photo .tag { background: rgba(255,255,255,.92); color: #2B2B28; }
+/* Favourite hearts and filter checkboxes at the 44px floor (design pass, 27 Dec 2026) */
+.rcard .pic .fav { width: 44px; height: 44px; }
+.rcard .pic.photo .fav { background: rgba(255, 255, 255, .95); }
+label input[type=checkbox], .row input[type=checkbox] { width: 44px; height: 44px; }
