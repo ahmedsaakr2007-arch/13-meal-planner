@@ -34,7 +34,7 @@
   };
   PW.n = function (v, d) { return K.num(v === null || v === undefined ? 0 : v, {maximumFractionDigits: d === undefined ? 0 : d}); };
   PW.$ = function (v) { return K.money(v || 0); };
-  PW.title = function (t, sub, right) { return h('div', {class: 'page-title'}, h('div', null, h('h2', null, t), sub ? h('p', null, sub) : null), right || null); };
+  PW.title = function (t, sub, right) { return h('div', {class: 'page-title'}, h('div', null, h('h1', null, t), sub ? h('p', null, sub) : null), right || null); };
   PW.kpi = function (label, value, note, color, cls) { return h('div', {class: 'kpi', style: {'--kc': color || 'var(--accent)'}}, h('small', null, label), h('b', null, value), note ? h('em', {class: cls || ''}, note) : null); };
   PW.empty = function (icon, title, text) { return h('div', {style: {textAlign: 'center', padding: '30px 16px'}}, h('div', {style: {color: 'var(--muted)'}}, K.icon(icon, 40)), h('h3', null, title), h('p', {class: 'muted'}, text || '')); };
   PW.tabs = function (items, value, onPick) {
