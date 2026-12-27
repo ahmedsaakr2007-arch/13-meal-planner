@@ -156,3 +156,4 @@ small { font-size: 14px; }
 .chip { min-height: 44px; display: inline-flex; align-items: center; }
 input[type=checkbox] { width: 44px; height: 44px; }
 input[type=search], select { min-height: 44px; }
+.appfoot a { display: inline-flex; align-items: center; min-height: 44px; }
