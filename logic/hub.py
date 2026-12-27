@@ -73,11 +73,11 @@ class PlateWiseHub(RecipeMixin, PlanMixin, GroceryMixin):
         return {"kpi": {"recipes": self.db.value("SELECT COUNT(*) FROM recipes WHERE status = 'published'", [], 0), "pending": self.db.value("SELECT COUNT(*) FROM recipes WHERE status = 'pending'", [], 0),
                         "cooks": self.db.value("SELECT COUNT(*) FROM users WHERE role = 'cook' AND active = 1", [], 0), "households": self.db.value("SELECT COUNT(*) FROM households", [], 0),
                         "plans": self.db.value("SELECT COUNT(*) FROM plans WHERE week_start >= ?", [core.stamp(core.now() - timedelta(days=30))[:10]], 0), "cooked_week": self.db.value("SELECT COUNT(*) FROM plan_meals WHERE cooked = 1", [], 0),
-                        "avg_rating": round(float(self.db.value("SELECT AVG(stars) FROM ratings", [], 0.0)), 2), "pantry_expiring": self.db.value("SELECT COUNT(*) FROM pantry_items WHERE expires IS NOT NULL AND expires <> '' AND expires <= ?", [(core.today() + timedelta(days=3)).isoformat()], 0)},
+                        "avg_rating": round(float(self.db.value("SELECT AVG(stars) FROM ratings", [], 0.0)), 2), "ratings": self.db.value("SELECT COUNT(*) FROM ratings", [], 0), "pantry_expiring": self.db.value("SELECT COUNT(*) FROM pantry_items WHERE expires IS NOT NULL AND expires <> '' AND expires <= ?", [(core.today() + timedelta(days=3)).isoformat()], 0)},
                 "trend": {"days": days, "logged": [cooked.get(d, 0) for d in days]},
                 "by_meal": self.db.rows("SELECT meal AS name, COUNT(*) AS n FROM recipes WHERE status = 'published' GROUP BY meal ORDER BY n DESC"),
-                "by_cuisine": self.db.rows("SELECT cuisine AS name, COUNT(*) AS n FROM recipes WHERE status = 'published' GROUP BY cuisine ORDER BY n DESC LIMIT 8"),
-                "top": self.db.rows("SELECT id, title, views, cuisine FROM recipes WHERE status = 'published' ORDER BY views DESC LIMIT 8"),
+                "by_cuisine": self.db.rows("SELECT cuisine AS name, COUNT(*) AS n FROM recipes WHERE status = 'published' GROUP BY cuisine ORDER BY n DESC"),
+                "top": self.db.rows("SELECT r.id, r.title, COUNT(*) AS cooked FROM plan_meals p JOIN recipes r ON r.id = p.recipe_id WHERE p.cooked = 1 AND r.status = 'published' GROUP BY p.recipe_id ORDER BY cooked DESC, r.title LIMIT 8"),
                 "best": self.db.rows("SELECT r.id, r.title, ROUND(AVG(g.stars),1) AS rating, COUNT(*) AS votes FROM ratings g JOIN recipes r ON r.id = g.recipe_id GROUP BY r.id HAVING votes >= 3 ORDER BY rating DESC, votes DESC LIMIT 6")}
 
     def reports(self) -> dict[str, Any]:

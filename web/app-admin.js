@@ -10,10 +10,11 @@
       var k = d.kpi;
       m.appendChild(PW.title(T('Dashboard'), T('How the PlateWise community is eating and cooking.')));
       m.appendChild(h('div', {class: 'kpis'}, PW.kpi(T('Recipes'), PW.n(k.recipes), k.pending + ' ' + T('in review'), 'var(--accent)'), PW.kpi(T('Cooks'), PW.n(k.cooks), k.households + ' ' + T('households'), 'var(--teal)'),
-        PW.kpi(T('Plans'), PW.n(k.plans), k.cooked_week + ' ' + T('meals cooked this week'), 'var(--orange)'), PW.kpi(T('Average rating'), String(k.avg_rating), k.pantry_expiring + ' ' + T('pantry items expiring'), 'var(--amber)')));
+        PW.kpi(T('Plans'), PW.n(k.plans), k.cooked_week + ' ' + T('meals cooked this week'), 'var(--orange)'), PW.kpi(T('Average rating'), String(k.avg_rating), PW.n(k.ratings) + ' ' + T('ratings'), 'var(--amber)'),
+        PW.kpi(T('Pantry'), PW.n(k.pantry_expiring), T('items expiring within 3 days'), 'var(--muted)')));
       m.appendChild(h('div', {class: 'grid cols-2'}, K.card(T('Food logged, last 14 days'), K.line(d.trend.days.map(function (x, i) { return {label: x.slice(5), value: d.trend.logged[i]}; }))),
         K.card(T('Recipes by meal'), K.donut(d.by_meal.map(function (x, i) { return {label: T(x.name), value: x.n, color: ['#5EBD21', '#E16120', '#4FA8A0', '#B56800'][i % 4]}; })))));
-      m.appendChild(h('div', {class: 'grid cols-3', style: {marginTop: '16px'}}, K.card(T('By cuisine'), rows(d.by_cuisine)), K.card(T('Most viewed'), h('div', {class: 'list'}, d.top.map(function (r) { return h('div', {class: 'item', style: {cursor: 'pointer'}, onclick: function () { PW.go('c/recipe/' + r.id); }}, h('b', {class: 'grow'}, r.title), h('small', null, PW.n(r.views))); }))),
+      m.appendChild(h('div', {class: 'grid cols-3', style: {marginTop: '16px'}}, K.card(T('By cuisine'), rows(d.by_cuisine)), K.card(T('Most cooked'), h('div', {class: 'list'}, d.top.map(function (r) { return h('div', {class: 'item', style: {cursor: 'pointer'}, onclick: function () { PW.go('c/recipe/' + r.id); }}, h('b', {class: 'grow'}, r.title), h('small', null, r.cooked + ' ' + T('times'))); }))),
         K.card(T('Best rated'), h('div', {class: 'list'}, d.best.map(function (r) { return h('div', {class: 'item'}, h('b', {class: 'grow'}, r.title), PW.stars(r.rating), h('small', null, r.votes)); })))));
       after();
     }).catch(K.fail);
