@@ -191,7 +191,7 @@
           h('div', {class: 'hero' + (PW.photo(x) ? ' photo' : ''), style: PW.photo(x) ? {backgroundImage: 'url(' + PW.photo(x) + ')'} : PW.pic(x)}, h('h2', null, x.title), h('p', null, x.description), h('div', {class: 'tagrow'}, x.tags.map(function (t) { return h('span', {class: 'tag'}, T(t)); }))),
           warn.length ? h('div', {class: 'alert bad'}, K.icon('alert', 16), T('Heads up: contains') + ' ' + warn.join(', ')) : null,
           h('div', {class: 'kpis'}, PW.kpi(T('Time'), x.total_min + ' ' + T('min'), T('Prep') + ' ' + x.prep_min + ' + ' + T('cook') + ' ' + x.cook_min, 'var(--orange)'), PW.kpi(T('Calories'), PW.n(x.nutrition.kcal), T('per serving'), 'var(--accent)'),
-            PW.kpi(T('Cost'), PW.$(x.cost), T('per serving, cheapest store'), 'var(--amber)'), PW.kpi(T('Rating'), x.rating ? String(x.rating) : '-', x.votes + ' ' + T('reviews'), 'var(--teal)')),
+            PW.kpi(T('Cost'), PW.$(x.cost), T('per serving, cheapest store'), 'var(--amber)'), PW.kpi(T('Rating'), x.rating ? String(x.rating) : '-', x.votes + ' ' + T(x.votes === 1 ? 'review' : 'reviews'), 'var(--teal)')),
           h('div', {class: 'row'}, K.btn(T('Start cooking'), 'primary', function () { PW.go('c/recipe/' + id + '/cook'); }, 'flame'),
             K.btn(x.favorite ? T('Saved') : T('Save'), 'ghost', function () { PW.post('favorite', {id: id}).then(function (f) { K.toast(f.favorite ? T('Saved to favourites') : T('Removed from favourites')); K.refresh(); }).catch(K.fail); }, 'heart'),
             K.btn(T('Add to a collection'), 'ghost', function () { collectModal(id); }, 'plus'), K.btn(T('Add to my plan'), 'ghost', function () { planModal(x); }, 'calendar'), K.btn(T('Print'), 'ghost', function () { window.print(); }, 'printer')),
