@@ -56,6 +56,12 @@
   PW.TAGCOL = {breakfast: '#E0A100', lunch: '#4FA8A0', dinner: '#D10505', snack: '#8E5BD6'};
   PW.CUISINE = {Italian: '#C0392B', Chinese: '#D10505', Mexican: '#E16120', Indian: '#B56800', Thai: '#3A9691', Japanese: '#8E5BD6', Greek: '#2D8FDD', 'Middle Eastern': '#B07A1A', French: '#5C6BC0', American: '#6D4C41', Spanish: '#C2410C', Home: '#5EBD21'};
   PW.pic = function (r) { return {'--pc': PW.CUISINE[r.cuisine] || '#5EBD21'}; };
+
+  /* One licence-free Pexels photograph per cuisine; see CREDITS.md for each source. */
+  PW.PHOTO = {'Home': 'img/cuisine/home.jpg', 'Mexican': 'img/cuisine/mexican.jpg', 'Italian': 'img/cuisine/italian.jpg', 'Chinese': 'img/cuisine/chinese.jpg',
+    'Middle Eastern': 'img/cuisine/middle-eastern.jpg', 'Indian': 'img/cuisine/indian.jpg', 'French': 'img/cuisine/french.jpg', 'Greek': 'img/cuisine/greek.jpg',
+    'American': 'img/cuisine/american.jpg', 'Thai': 'img/cuisine/thai.jpg', 'Spanish': 'img/cuisine/spanish.jpg', 'Japanese': 'img/cuisine/japanese.jpg'};
+  PW.photo = function (r) { return PW.PHOTO[r && r.cuisine] || ''; };
   PW.stars = function (v) { var n = Math.round(v || 0); return h('span', {class: 'stars', title: v ? String(v) : ''}, '\u2605\u2605\u2605\u2605\u2605'.slice(0, n) + '\u2606\u2606\u2606\u2606\u2606'.slice(0, 5 - n)); };
   PW.state = function (s) { return h('span', {class: 'st st-' + s}, PW.T({published: 'Published', pending: 'In review', draft: 'Draft', hidden: 'Hidden', locked: 'Locked', done: 'Done', open: 'Open', active: 'Active'}[s] || s)); };
   PW.macros = function (n, goals) {
@@ -79,7 +85,12 @@
     if (!r.favorite) fav.style.opacity = .55;
     var warn = (r.conflict_allergens || []).concat(r.conflict_diets || []);
     return h('div', {class: 'rcard', role: 'button', tabindex: 0, onclick: o.onPick ? function () { o.onPick(r); } : open, onkeydown: function (e) { if (e.key === 'Enter') (o.onPick ? o.onPick(r) : open()); }},
-      h('div', {class: 'pic', style: PW.pic(r)}, r.title.charAt(0), o.noFav ? null : fav, h('span', {class: 'meal-t'}, PW.T(r.meal.charAt(0).toUpperCase() + r.meal.slice(1)))),
+      (function () {
+        var src = PW.photo(r);
+        return h('div', {class: 'pic' + (src ? ' photo' : ''), style: src ? null : PW.pic(r)},
+          src ? h('img', {src: src, alt: '', loading: 'lazy', decoding: 'async'}) : r.title.charAt(0),
+          o.noFav ? null : fav, h('span', {class: 'meal-t'}, PW.T(r.meal.charAt(0).toUpperCase() + r.meal.slice(1))));
+      })(),
       h('div', {class: 'body'}, h('h3', null, r.title),
         h('div', {class: 'meta'}, h('span', null, r.total_min + ' ' + PW.T('min')), h('span', null, PW.n(r.nutrition.kcal) + ' ' + PW.T('kcal')), h('span', null, PW.$(r.cost) + ' / ' + PW.T('serving'))),
         h('div', null, PW.stars(r.rating), ' ', h('small', {class: 'muted'}, r.votes ? '(' + r.votes + ')' : '')),

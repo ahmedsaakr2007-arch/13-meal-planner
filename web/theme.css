@@ -157,3 +157,14 @@ html.dark .hero { background: #243C19; color: #D6F4BC; } html.dark .hero h2, htm
 .appfoot a { color: inherit; text-decoration: none; }
 .appfoot a:hover { text-decoration: underline; }
 .osb { border-inline-end: 1px solid var(--line); }
+
+/* Cuisine photography (Pexels, see CREDITS.md) */
+.rcard .pic.photo { background: #E7E1D3; overflow: hidden; }
+.rcard .pic.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.rcard .pic.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.5)); pointer-events: none; }
+.rcard .pic.photo .meal-t, .rcard .pic.photo .fav { z-index: 2; }
+.hero.photo { background-size: cover; background-position: center; position: relative; overflow: hidden; }
+.hero.photo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(95deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.45) 55%, rgba(0,0,0,.15) 100%); }
+.hero.photo > * { position: relative; z-index: 1; }
+.hero.photo, .hero.photo h2, .hero.photo p { color: #FFFFFF; }
+.hero.photo .tag { background: rgba(255,255,255,.92); color: #2B2B28; }

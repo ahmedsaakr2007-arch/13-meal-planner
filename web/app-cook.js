@@ -188,7 +188,7 @@
         var steps = h('div', null, x.steps.map(function (s) { return h('div', {class: 'step'}, h('span', {class: 'n'}, s.pos), h('div', null, s.text, s.timer_min ? h('small', {class: 'muted', style: {display: 'block'}}, '\u23F1 ' + s.timer_min + ' ' + T('min')) : null)); }));
         var addSel = {day: 0, slot: x.meal};
         return h('div', {class: 'stack'},
-          h('div', {class: 'hero', style: PW.pic(x), }, h('h2', null, x.title), h('p', null, x.description), h('div', {class: 'tagrow'}, x.tags.map(function (t) { return h('span', {class: 'tag'}, T(t)); }))),
+          h('div', {class: 'hero' + (PW.photo(x) ? ' photo' : ''), style: PW.photo(x) ? {backgroundImage: 'url(' + PW.photo(x) + ')'} : PW.pic(x)}, h('h2', null, x.title), h('p', null, x.description), h('div', {class: 'tagrow'}, x.tags.map(function (t) { return h('span', {class: 'tag'}, T(t)); }))),
           warn.length ? h('div', {class: 'alert bad'}, K.icon('alert', 16), T('Heads up: contains') + ' ' + warn.join(', ')) : null,
           h('div', {class: 'kpis'}, PW.kpi(T('Time'), x.total_min + ' ' + T('min'), T('Prep') + ' ' + x.prep_min + ' + ' + T('cook') + ' ' + x.cook_min, 'var(--orange)'), PW.kpi(T('Calories'), PW.n(x.nutrition.kcal), T('per serving'), 'var(--accent)'),
             PW.kpi(T('Cost'), PW.$(x.cost), T('per serving, cheapest store'), 'var(--amber)'), PW.kpi(T('Rating'), x.rating ? String(x.rating) : '-', x.votes + ' ' + T('reviews'), 'var(--teal)')),
