@@ -1,7 +1,7 @@
 # Photography credits
 
 One photograph per dish, used as the recipe-card thumbnail and as the recipe-page hero.
-All 62 come from Pexels under the Pexels licence (free for commercial and personal use,
+All 63 come from Pexels under the Pexels licence (free for commercial and personal use,
 no attribution required, no selling unmodified copies). The credit below is kept so there is
 always an answer to "where did this picture come from".
 
@@ -12,6 +12,7 @@ fallback for any recipe added later without a photograph of its own.
 | File | Shows | Recipes using it | Photographer | Source |
 | --- | --- | --- | --- | --- |
 | `avocado-toast.jpg` | Poached Egg and Avocado Slices on Toast Bread | Avocado toast with egg | Vitaly Gorbachev | https://www.pexels.com/photo/12091687/ |
+| `bowl-beef.jpg` | Appetizing Grilled Beef with Rice and Vegetables | Beef strips grain bowl | Sarah O'Shea | https://www.pexels.com/photo/33248599/ |
 | `bowl-chicken.jpg` | Healthy Grilled Chicken Bowl with Quinoa and Vegetables | Chicken breast grain bowl, Beef strips grain bowl, Teriyaki chicken rice bowl | Novkov Visuals | https://www.pexels.com/photo/34227769/ |
 | `bowl-salmon.jpg` | Salmon and Rice Bowl with Fresh Cilantro | Salmon fillet grain bowl | Gu Ko | https://www.pexels.com/photo/37332351/ |
 | `bowl-veg.jpg` | Healthy Balanced Bowl with Quinoa and Vegetables | Tofu grain bowl, Chickpeas grain bowl, Chickpea and tahini bowl | Diet Guide | https://www.pexels.com/photo/29269831/ |

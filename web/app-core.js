@@ -65,7 +65,7 @@
     "Banana peanut butter smoothie": 'img/dish/smoothie-glass.jpg',
     "Banana smoothie bowl": 'img/dish/smoothie-banana.jpg',
     "Beef and broccoli stir fry": 'img/dish/stirfry-beef.jpg',
-    "Beef strips grain bowl": 'img/dish/bowl-chicken.jpg',
+    "Beef strips grain bowl": 'img/dish/bowl-beef.jpg',
     "Beef strips stir fry with rice": 'img/dish/stirfry-beef.jpg',
     "Bell pepper omelette": 'img/dish/omelette-pepper.jpg',
     "Bell pepper quesadilla": 'img/dish/quesadilla-veg.jpg',
