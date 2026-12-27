@@ -7,8 +7,8 @@ always an answer to "where did this picture come from".
 
 | Cuisine | Photograph | Photographer | Source |
 | --- | --- | --- | --- |
-| Home | Healthy Plate with Vegetables and Grilled Chicken | Diet Guide | https://www.pexels.com/photo/healthy-plate-with-vegetables-and-grilled-chicken-29269622/ |
-| Mexican | Tacos on a Square Plate | Loren Castillo | https://www.pexels.com/photo/tacos-on-a-square-plate-9213983/ |
+| Home | Vibrant Veggie Bowl on White Table | Novkov Visuals | https://www.pexels.com/photo/vibrant-veggie-bowl-on-white-table-34227765/ |
+| Mexican | Sliced Vegetarian Quesadilla on White Plate | DΛVΞ GΛRCIΛ | https://www.pexels.com/photo/sliced-vegetarian-quesadilla-on-white-plate-32291152/ |
 | Italian | Close-up of a Pasta Dish with Cherry Tomatoes, Mozzarella and Basil | Daniel Duarte | https://www.pexels.com/photo/close-up-of-a-pasta-dish-with-cherry-tomatoes-mozzarella-and-basil-17804210/ |
 | Chinese | Delicious Beef Stir-Fry on Blue Ceramic Plate | Nano Erdozain | https://www.pexels.com/photo/delicious-beef-stir-fry-on-blue-ceramic-plate-28503614/ |
 | Middle Eastern | Shakshouka, Falafel, Hummus and Pita Breads on the Table | Nataliya Vaitkevich | https://www.pexels.com/photo/shakshouka-falafel-hummus-and-pita-breads-on-the-table-6275158/ |
@@ -22,3 +22,6 @@ always an answer to "where did this picture come from".
 
 Files live in `web/img/cuisine/`, cropped to 3:2 and saved at 1200x800, quality 80
 (1.7 MB for all twelve).
+
+Home and Mexican are deliberately meat-free: those two cuisines hold most of the vegetarian
+recipes, so a chicken or beef photograph there would contradict the dish on the card.
