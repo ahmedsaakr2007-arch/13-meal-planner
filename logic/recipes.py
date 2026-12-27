@@ -9,6 +9,10 @@ from logic.base import BaseMixin
 
 
 class RecipeMixin(BaseMixin):
+    def cooked_counts(self) -> dict[int, int]:
+        """How many times each recipe was actually cooked, from plan_meals.cooked."""
+        return {int(r["recipe_id"]): int(r["n"]) for r in self.db.rows("SELECT recipe_id, COUNT(*) AS n FROM plan_meals WHERE cooked = 1 GROUP BY recipe_id")}
+
     def recipes(self, uid: int, q: str = "", meal: str = "", cuisine: str = "", tag: str = "", diet: str = "", max_min: int = 0, sort: str = "popular", only_fav: bool = False, include_all: bool = False) -> list[dict[str, Any]]:
         where, args = ["r.status = 'published'"] if not include_all else ["1=1"], []
         if q:
@@ -24,11 +28,14 @@ class RecipeMixin(BaseMixin):
             where.append("r.prep_min + r.cook_min <= ?"); args.append(max_min)
         if only_fav:
             where.append("r.id IN (SELECT recipe_id FROM favorites WHERE user_id = ?)"); args.append(uid)
-        rows = self.db.rows(f"SELECT r.* FROM recipes r WHERE {' AND '.join(where)} ORDER BY r.views DESC, r.id LIMIT 400", args)
+        rows = self.db.rows(f"SELECT r.* FROM recipes r WHERE {' AND '.join(where)} ORDER BY r.title, r.id LIMIT 400", args)
         cards = [self.recipe_card(r, uid) for r in rows]
         if diet and diet != "any":
             cards = [c for c in cards if diet in c["diets"]]
-        keys = {"popular": lambda c: -c["views"], "rating": lambda c: (-c["rating"], -c["votes"]), "quick": lambda c: c["total_min"], "cheap": lambda c: c["cost"], "protein": lambda c: -c["nutrition"]["protein"], "new": lambda c: -c["id"]}
+        cooked = self.cooked_counts()
+        for c in cards:
+            c["cooked"] = cooked.get(c["id"], 0)
+        keys = {"popular": lambda c: (-c["cooked"], c["title"]), "rating": lambda c: (-c["rating"], -c["votes"]), "quick": lambda c: c["total_min"], "cheap": lambda c: c["cost"], "protein": lambda c: -c["nutrition"]["protein"], "new": lambda c: -c["id"]}
         cards.sort(key=keys.get(sort, keys["popular"]))
         return cards
 
@@ -44,7 +51,7 @@ class RecipeMixin(BaseMixin):
         card["steps"] = self.db.rows("SELECT pos, text, timer_min FROM recipe_steps WHERE recipe_id = ? ORDER BY pos", [rid])
         card["reviews"] = self.db.rows("SELECT g.stars, g.comment, g.created, u.name FROM ratings g JOIN users u ON u.id = g.user_id WHERE g.recipe_id = ? ORDER BY g.id DESC LIMIT 12", [rid])
         card["author"] = self.db.value("SELECT name FROM users WHERE id = ?", [r["author_id"]], "PlateWise kitchen")
-        card["similar"] = [self.recipe_card(x, uid) for x in self.db.rows("SELECT * FROM recipes WHERE status = 'published' AND cuisine = ? AND id <> ? ORDER BY views DESC LIMIT 4", [r["cuisine"], rid])]
+        card["similar"] = [self.recipe_card(x, uid) for x in self.db.rows("SELECT * FROM recipes WHERE status = 'published' AND cuisine = ? AND id <> ? ORDER BY (SELECT COUNT(*) FROM plan_meals p WHERE p.recipe_id = recipes.id AND p.cooked = 1) DESC, title LIMIT 4", [r["cuisine"], rid])]
         self.db.run("UPDATE recipes SET views = views + 1 WHERE id = ?", [rid])
         return card
 
@@ -132,7 +139,11 @@ class RecipeMixin(BaseMixin):
         return [self.recipe_card(r) | {"author": self.db.value("SELECT name FROM users WHERE id = ?", [r["author_id"]], "")} for r in self.db.rows("SELECT * FROM recipes WHERE status = 'pending' ORDER BY id")]
 
     def my_recipes(self, uid: int) -> list[dict[str, Any]]:
-        return [self.recipe_card(r) for r in self.db.rows("SELECT * FROM recipes WHERE author_id = ? ORDER BY id DESC", [uid])]
+        cooked = self.cooked_counts()
+        cards = [self.recipe_card(r) for r in self.db.rows("SELECT * FROM recipes WHERE author_id = ? ORDER BY id DESC", [uid])]
+        for c in cards:
+            c["cooked"] = cooked.get(c["id"], 0)
+        return cards
 
     def set_recipe_status(self, uid: int, rid: int, status: str) -> dict[str, Any]:
         self.need(self.is_admin(uid), "Only an admin publishes or hides recipes.")

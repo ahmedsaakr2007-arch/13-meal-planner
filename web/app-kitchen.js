@@ -15,7 +15,7 @@
         {key: 'title', label: T('Recipe')}, {key: 'meal', label: T('Meal'), render: function (r) { return T(cap(r.meal)); }}, {key: 'cuisine', label: T('Cuisine')},
         {key: 'status', label: T('Status'), render: function (r) { return PW.state(r.status); }},
         {key: 'nutrition', label: T('kcal'), render: function (r) { return PW.n(r.nutrition.kcal); }}, {key: 'cost', label: T('Cost'), render: function (r) { return PW.$(r.cost); }},
-        {key: 'views', label: T('Views')}, {key: 'rating', label: T('Rating'), render: function (r) { return r.votes ? PW.stars(r.rating) : '-'; }},
+        {key: 'cooked', label: T('Cooked')}, {key: 'rating', label: T('Rating'), render: function (r) { return r.votes ? PW.stars(r.rating) : '-'; }},
         {key: 'x', label: '', render: function (r) { return K.btn(T('Edit'), 'ghost', function () { PW.go('o/write/' + r.id); }, 'edit'); }}], rows: rows, search: true, pageSize: 12})));
       after();
     }).catch(K.fail);

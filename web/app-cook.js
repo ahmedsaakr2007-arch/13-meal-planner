@@ -159,7 +159,7 @@
       var f = l.facets;
       m.appendChild(PW.title(T('Recipes'), T('Filter by meal, cuisine, diet and time. Every card shows calories and cost per serving.')));
       m.appendChild(h('div', {class: 'stack', style: {marginBottom: '16px'}},
-        h('div', {class: 'row'}, q, K.select([['popular', T('Most popular')], ['rating', T('Top rated')], ['quick', T('Quickest')], ['cheap', T('Cheapest')], ['protein', T('Most protein')], ['new', T('Newest')]], 'popular', {onchange: function (e) { state.sort = e.target.value; draw(); }}), count),
+        h('div', {class: 'row'}, q, K.select([['popular', T('Most cooked')], ['rating', T('Top rated')], ['quick', T('Quickest')], ['cheap', T('Cheapest')], ['protein', T('Most protein')], ['new', T('Newest')]], 'popular', {onchange: function (e) { state.sort = e.target.value; draw(); }}), count),
         PW.chips([['', T('All meals')]].concat(SLOTS.map(function (s) { return [s[0], T(s[1])]; })), '', function (v) { state.meal = v; draw(); }),
         h('div', {class: 'row'}, K.select([['', T('Any cuisine')]].concat(f.cuisines.map(function (c) { return [c, c]; })), '', {onchange: function (e) { state.cuisine = e.target.value; draw(); }}),
           K.select(f.diets.map(function (x) { return [x, T(cap(x))]; }), 'any', {onchange: function (e) { state.diet = e.target.value; draw(); }}),
