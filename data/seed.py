@@ -60,7 +60,10 @@ def seed(path: str) -> None:
             cooks.append(uid)
         for m_i in range(rnd.choice([0, 1, 1, 2, 3])):
             db.insert("members", {"household_id": hid, "name": rnd.choice(FIRST), "diet": rnd.choice(["any", "any", "any", "vegetarian"]), "allergies": rnd.choice(["", "", "", "nuts", "egg"]), "portion": rnd.choice([0.5, 0.75, 1.0, 1.0, 1.0, 1.5])})
-    demo = cooks[0]
+    # The demo household is the one a buyer lands in, so it plans like the rest:
+    # without this, household 1 gets no plans and the app opens on an empty week.
+    cooks = users + cooks
+    demo = users[0]
     # recipes
     editors = users[1:]
     recipe_ids: list[int] = []
