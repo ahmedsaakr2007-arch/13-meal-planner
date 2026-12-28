@@ -32,6 +32,12 @@ DAY_COLUMNS = (
     ("water_log", "day"),
     ("pantry_items", "bought"),
     ("pantry_items", "expires"),
+    # Timestamps that sit beside a moved date. Without these a shopping list is
+    # named for a week it was created a fortnight before, and a favourite reads
+    # as added months before the recipe it was added from existed.
+    ("grocery_lists", "created"),
+    ("favorites", "added"),
+    ("notifications", "created"),
 )
 
 _FORMATS = ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d")
@@ -85,6 +91,12 @@ def rebase(path: str, day: date | None = None) -> dict[str, int]:
                 continue
             for table, column in columns:
                 out["rows"] += _move(con, table, column, days)
+        # A shopping list's name is a date written into a string when the list is
+        # made, so moving the week under it leaves the title naming a week that has
+        # passed. Rewrite it from the plan it belongs to.
+        out["names"] = con.execute(
+            "UPDATE grocery_lists SET name = 'Week of ' || (SELECT week_start FROM plans WHERE plans.id = grocery_lists.plan_id) "
+            "WHERE plan_id IS NOT NULL AND name LIKE 'Week of %'").rowcount
         con.commit()
     finally:
         con.close()
