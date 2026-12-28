@@ -43,7 +43,7 @@ _seen: dict[str, float] = {}
 _template: dict[str, str] = {}
 
 from data.database import Database  # noqa: E402
-from data.retime import ensure_demo_week, rebase as rebase_dates
+from data.retime import rebase as rebase_dates
 from data.seed import seed  # noqa: E402
 from logic.hub import PlateWiseHub  # noqa: E402
 from ui.api import build_routes  # noqa: E402
@@ -238,10 +238,8 @@ def _hub_for(vid: str):
     path = os.path.join(TMP, f"platewise-{vid}.db")
     if not os.path.exists(path):
         shutil.copyfile(_template_db(), path)
-        # The template ships with the dates it was seeded on; move this copy onto today,
-        # then make sure the household a visitor lands in has this week's plan.
+        # The template ships with the dates it was seeded on; move this copy onto today.
         rebase_dates(path)
-        ensure_demo_week(path)
     db = Database(path)
     db.connect()
     hub = PlateWiseHub(db)

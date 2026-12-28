@@ -1,4 +1,4 @@
-"""Demo data for PlateWise: 90 recipes, 95 ingredients, 4 stores, 60 cooks in 40 households with plans, pantries and 3 weeks of diary."""
+"""Demo data for PlateWise: 89 published recipes, 95 ingredients, 4 stores, 53 users in 41 households with plans, pantries and three weeks of diary, including the demo household a visitor lands in."""
 
 from __future__ import annotations
 
